@@ -57,13 +57,60 @@ def or_post(path, payload, timeout=180, raw=False):
     raise RuntimeError(f"OpenRouter {path} failed: {last}")
 
 
-def llm_json(system, user, max_tokens=8000):
-    """Call the text model and parse a JSON object out of the reply."""
-    r = or_post("/chat/completions", {
-        "model": TEXT_MODEL, "max_tokens": max_tokens, "temperature": 0.6,
-        "messages": [{"role": "system", "content": system}, {"role": "user", "content": user}]})
-    txt = r["choices"][0]["message"]["content"]
-    m = re.search(r"\{.*\}", txt, re.S)
+def _parse_json_reply(txt):
+    """Extract and parse a JSON object from a model reply, with light repair. Raises ValueError."""
+    t = txt.strip()
+    t = re.sub(r"^```[a-zA-Z0-9]*\s*", "", t)
+    t = re.sub(r"\s*```\s*$", "", t)
+    m = re.search(r"\{.*\}", t, re.S)
     if not m:
-        raise RuntimeError("no JSON in model reply: " + txt[:200])
-    return json.loads(m.group(0))
+        raise ValueError("no JSON object in reply")
+    cand = m.group(0)
+    try:
+        return json.loads(cand)
+    except ValueError:
+        pass
+    # light repair: trailing commas, raw control chars inside strings
+    fixed = re.sub(r",\s*([}\]])", r"\1", cand)
+    try:
+        return json.loads(fixed, strict=False)
+    except ValueError as e:
+        raise ValueError(f"invalid JSON: {e}")
+
+
+RETRY_NOTE = ("\n\nNOTE: your previous reply was not valid JSON. Reply with ONLY one valid JSON "
+              "object, and escape any double quotes inside string values (use backslash-quote) "
+              "or avoid them.")
+
+
+def llm_json(system, user, max_tokens=8000, retries=2):
+    """Call the text model and parse a JSON object out of the reply (robust to malformed JSON)."""
+    use_rf = True
+    note = ""
+    last = "unknown"
+    for _ in range(retries + 1):
+        payload = {
+            "model": TEXT_MODEL, "max_tokens": max_tokens, "temperature": 0.6,
+            "messages": [{"role": "system", "content": system},
+                         {"role": "user", "content": user + note}]}
+        if use_rf:
+            payload["response_format"] = {"type": "json_object"}
+        try:
+            r = or_post("/chat/completions", payload)
+        except RuntimeError as e:
+            if use_rf and "HTTP 400" in str(e):
+                use_rf = False  # provider rejects response_format; retry without it
+                payload.pop("response_format")
+                r = or_post("/chat/completions", payload)
+            else:
+                raise
+        try:
+            txt = r["choices"][0]["message"]["content"] or ""
+        except (KeyError, IndexError, TypeError):
+            txt = ""
+        try:
+            return _parse_json_reply(txt)
+        except ValueError as e:
+            last = str(e)
+            note = RETRY_NOTE
+    raise RuntimeError(f"llm_json: no valid JSON after {retries + 1} attempts ({last})")
