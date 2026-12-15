@@ -6,22 +6,34 @@ from datetime import datetime, timezone
 from email.utils import parsedate_to_datetime
 from common import http_get, UA
 
-FEEDS = [  # (source name, url, weight 1-3)
+FEEDS = [  # (source name, url, weight 1-3); only feeds verified to return valid XML
     ("OpenAI", "https://openai.com/news/rss.xml", 3),
+    ("Anthropic", "https://raw.githubusercontent.com/Olshansk/rss-feeds/main/feeds/feed_anthropic_news.xml", 3),
     ("Google DeepMind", "https://deepmind.google/blog/rss.xml", 3),
     ("Google AI", "https://blog.google/technology/ai/rss/", 2),
     ("Hugging Face", "https://huggingface.co/blog/feed.xml", 3),
+    ("Mistral", "https://mistral.ai/rss.xml", 2),
+    ("NVIDIA", "https://blogs.nvidia.com/feed/", 2),
+    ("Microsoft Research", "https://www.microsoft.com/en-us/research/feed/", 2),
+    ("AWS ML Blog", "https://aws.amazon.com/blogs/machine-learning/feed/", 1),
+    ("Meta Engineering", "https://engineering.fb.com/category/ml-applications/feed/", 1),
+    ("GitHub Blog", "https://github.blog/ai-and-ml/feed/", 1),
+    ("PyTorch", "https://pytorch.org/blog/feed.xml", 1),
+    ("vLLM releases", "https://github.com/vllm-project/vllm/releases.atom", 1),
+    ("llama.cpp releases", "https://github.com/ggml-org/llama.cpp/releases.atom", 1),
+    ("Ars Technica", "https://arstechnica.com/ai/feed/", 2),
+    ("The Verge", "https://www.theverge.com/rss/ai-artificial-intelligence/index.xml", 2),
+    ("MIT Technology Review", "https://www.technologyreview.com/topic/artificial-intelligence/feed", 2),
+    ("TechCrunch", "https://techcrunch.com/category/artificial-intelligence/feed/", 2),
     ("Simon Willison", "https://simonwillison.net/atom/everything/", 3),
     ("Latent Space", "https://www.latent.space/feed", 3),
     ("Import AI", "https://importai.substack.com/feed", 2),
     ("Interconnects", "https://www.interconnects.ai/feed", 3),
-    ("The Batch", "https://www.deeplearning.ai/the-batch/feed/", 2),
-    ("GitHub Blog", "https://github.blog/ai-and-ml/feed/", 1),
-    ("PyTorch", "https://pytorch.org/blog/feed.xml", 1),
-    ("Mistral", "https://mistral.ai/rss.xml", 2),
-    ("Meta AI", "https://ai.meta.com/blog/rss/", 2),
+    ("Ahead of AI", "https://magazine.sebastianraschka.com/feed", 3),
+    ("Ben's Bites", "https://www.bensbites.com/feed", 2),
     ("Lilian Weng", "https://lilianweng.github.io/index.xml", 1),
 ]
+BLOG_PER_SOURCE = 4  # max candidates from any single feed/source in the blog pool
 HN_QUERIES = ["LLM", "AI agents", "Claude", "GPT", "open source model", "inference", "MCP", "fine-tuning", "RAG"]
 
 
@@ -58,7 +70,12 @@ def fetch_feed(f):
         root = ET.fromstring(http_get(url))
     except Exception as e:
         return out, f"{name}: {type(e).__name__}"
-    for it in [e for e in root.iter() if e.tag.split("}")[-1] in ("item", "entry")][:25]:
+    nodes = [e for e in root.iter() if e.tag.split("}")[-1] in ("item", "entry")]
+    def _when(e):
+        d = _date(_txt(e, "pubDate", "published", "updated", "date"))
+        return d.timestamp() if d else 0
+    nodes.sort(key=_when, reverse=True)  # some feeds (e.g. mirrors) are not newest-first
+    for it in nodes[:25]:
         link = ""
         for c in it:
             if c.tag.split("}")[-1] == "link":
@@ -186,8 +203,19 @@ def _safe(fn, *args):
         return []
 
 
-SOCIAL_CAPS = {"Hacker News": 15, "Bluesky": 12, "GitHub (new & rising)": 8, "Mastodon trends": 6, "Lobsters": 6}
+SOCIAL_MAX = 8  # hard cap per social source
+SOCIAL_CAPS = {"Hacker News": 8, "Bluesky": 8, "GitHub (new & rising)": 8, "Mastodon trends": 6, "Lobsters": 6}
 SOCIAL_TARGET, BLOG_TARGET = 45, 65
+
+
+def cap_per_source(items, cap):
+    """Keep at most `cap` items per source, preserving the incoming order (highest weight/newest first)."""
+    counts, out = {}, []
+    for it in items:
+        if counts.get(it["source"], 0) < cap:
+            counts[it["source"]] = counts.get(it["source"], 0) + 1
+            out.append(it)
+    return out
 
 
 def pick_social(items, seen, target=SOCIAL_TARGET):
@@ -205,8 +233,13 @@ def pick_social(items, seen, target=SOCIAL_TARGET):
         if counts.get(it["source"], 0) < SOCIAL_CAPS.get(it["source"], 6):
             counts[it["source"]] = counts.get(it["source"], 0) + 1
             chosen.append(it)
-    ids = {id(x) for x in chosen}
-    chosen += [it for it in pool if id(it) not in ids][:max(0, target - len(chosen))]
+    ids = {id(x) for x in chosen}  # fill any gap by score, but never past SOCIAL_MAX per source
+    for it in pool:
+        if len(chosen) >= target:
+            break
+        if id(it) not in ids and counts.get(it["source"], 0) < SOCIAL_MAX:
+            counts[it["source"]] = counts.get(it["source"], 0) + 1
+            chosen.append(it)
     return sorted(chosen, key=lambda x: -x.get("score", 0))[:target]
 
 
@@ -229,8 +262,8 @@ def collect(days=5, seen=()):
         urls.add(it["url"])
         keep.append(it)
     # blogs/newsletters first, then by community score
-    keep.sort(key=lambda x: (-x["weight"], -x.get("score", 0)))
-    keep = keep[:BLOG_TARGET]
+    keep.sort(key=lambda x: (-x["weight"], -x.get("score", 0), -(_date(x["date"]) or datetime.min.replace(tzinfo=timezone.utc)).timestamp()))
+    keep = cap_per_source(keep, BLOG_PER_SOURCE)[:BLOG_TARGET]
     urls |= {it["url"] for it in keep}
     social_raw = []
     for name, fn, args in (("HN", fetch_hn, (days,)), ("Bluesky", fetch_bluesky, (days,)), ("Mastodon", fetch_mastodon, ()),
