@@ -1,0 +1,84 @@
+"""LLM editorial layer: rank/cluster candidates into a digest, then write the two-host script."""
+import json
+from common import llm_json, HOSTS, SITE_NAME
+
+DIGEST_SYS = f"""You are the editor of "{SITE_NAME}", a newsletter for working AI engineers (people who build with LLMs: agents, RAG, inference, evals, open-weights models, tooling).
+From a numbered list of candidate stories, write the issue. Rules:
+- Merge duplicates/same-event items into ONE story; cite every candidate id you used.
+- Rank for an engineer's usefulness: new models with usable licences, APIs/SDK/tool releases, infra/inference advances, solid papers, hands-on lessons beat funding news, CEO interviews and hype.
+- Only use facts present in the candidate titles/snippets. Never invent numbers, benchmarks or quotes. If a snippet is thin, say less.
+- Be concrete and plain-spoken. No hype words, no filler.
+- Each story: a headline, 2-4 sentence 'body', and one-sentence 'why' (why it matters to someone building with AI).
+- Candidates tagged [SOCIAL] come from social platforms (Hacker News, Bluesky, Mastodon, Lobsters, GitHub rising repos) and show what the AI community is actually reacting to. Use them two ways: (1) as a signal to rank a story higher, mentioning the buzz in the story ('this is the most-discussed...') only using the engagement numbers in the snippet; (2) put the 3-6 most notable social-first items (viral threads, debates, fast-rising repos, community reactions) in a dedicated section named "Trending Now". Never present a social claim as established fact; attribute it ("a Bluesky thread argues...").
+- Pick 10-16 stories total across sections from: Trending Now, Models, Tools & Infra, Agents & Apps, Papers Worth Reading, Industry (use only sections that have content; put Trending Now second, right after Models if there is a major model release, else first).
+- 'try_this': 2-3 concrete things to try this week, each tied to a story.
+- 'tldr': 3 bullet strings, the most important takeaways.
+- 'title': a short, specific issue title (no issue numbers).
+Return ONLY JSON: {{"title":str,"tldr":[str],"sections":[{{"name":str,"stories":[{{"headline":str,"body":str,"why":str,"ids":[int]}}]}}],"try_this":[{{"text":str,"ids":[int]}}]}}"""
+
+SCRIPT_SYS = f"""You write a podcast script for "{SITE_NAME}": a ~11 minute (1,800-2,000 words; do not stop short of 1,700) conversation between two hosts, {HOSTS['A']} (speaker A, lead, structured, warm) and {HOSTS['B']} (speaker B, practitioner, curious, a little skeptical, dry humour).
+Rules:
+- Cover the digest's top stories in depth, give 'Trending Now' its own segment about what the community is buzzing about, quickly skim the rest. Open with a hook and a one-line welcome; close with the 'try this' items and a short sign-off.
+- Natural spoken language: contractions, reactions, occasional interruptions, hosts building on each other. Not a read-out of the article; explain *why it matters* and add practical intuition, but NEVER add facts that aren't in the digest.
+- Written for the ear: spell out acronyms and symbols as they're spoken ("R-A-G" is fine, "retrieval-augmented generation" first time), write numbers as words when natural, no URLs, no markdown, no stage directions, no sound-effect tags.
+- Each turn 1-4 sentences. Alternate speakers naturally.
+Return ONLY JSON: {{"turns":[{{"speaker":"A"|"B","text":str}}]}}"""
+
+
+def write_digest(cands, date_str):
+    listing = "\n".join(f"[{i}] ({c['source']}){' [SOCIAL]' if c.get('social') else ''} {c['title']} :: {c['snippet'][:300]}" for i, c in enumerate(cands))
+    d = llm_json(DIGEST_SYS, f"Issue date: {date_str}\nCandidates:\n{listing}")
+    # Map ids -> real URLs (the model never writes URLs itself, so no hallucinated links)
+    def links(ids):
+        out, seen = [], set()
+        for i in (ids or [])[:3]:
+            if isinstance(i, int) and 0 <= i < len(cands) and cands[i]["url"] not in seen:
+                seen.add(cands[i]["url"])
+                out.append({"label": cands[i]["source"], "url": cands[i]["url"]})
+        return out
+    for s in d["sections"]:
+        for st in s["stories"]:
+            st["links"] = links(st.pop("ids", []))
+    for t in d.get("try_this", []):
+        t["links"] = links(t.pop("ids", []))
+    return d
+
+
+def digest_as_text(d):
+    parts = [d["title"], "Key takeaways: " + " ".join(d["tldr"])]
+    for s in d["sections"]:
+        parts.append(f"## {s['name']}")
+        for st in s["stories"]:
+            parts.append(f"- {st['headline']}: {st['body']} Why it matters: {st['why']}")
+    parts.append("Try this week: " + " ".join(t["text"] for t in d.get("try_this", [])))
+    return "\n".join(parts)
+
+
+MIN_WORDS = 1600
+EXPAND_SYS = f"""You expand a podcast script for "{SITE_NAME}" between {HOSTS['A']} (speaker A) and {HOSTS['B']} (speaker B).
+The script you receive is too short. Rewrite it as a longer conversation of 1,800-2,000 words (never under 1,700), keeping the same stories, order, voices and JSON shape.
+Add depth and practical intuition (how an engineer would think about it, trade-offs, what to watch for, small worked examples in words), more natural back-and-forth and reactions. Do NOT add facts, numbers, names or claims that are not already in the script or digest.
+Same spoken-language rules: no URLs, no markdown, no stage directions. Each turn 1-4 sentences.
+Return ONLY JSON: {{"turns":[{{"speaker":"A"|"B","text":str}}]}}"""
+
+
+def _clean_turns(s):
+    return [t for t in s.get("turns", []) if isinstance(t, dict) and t.get("text", "").strip() and t.get("speaker") in ("A", "B")]
+
+
+def _words(turns):
+    return sum(len(t["text"].split()) for t in turns)
+
+
+def write_script(d):
+    digest = digest_as_text(d)
+    turns = _clean_turns(llm_json(SCRIPT_SYS, "Digest:\n" + digest, max_tokens=9000))
+    if _words(turns) < MIN_WORDS:
+        try:  # ONE follow-up call; keep whichever version is longer
+            longer = _clean_turns(llm_json(
+                EXPAND_SYS, "Digest:\n" + digest + "\n\nCurrent script (JSON):\n" + json.dumps({"turns": turns}), max_tokens=9000))
+            if _words(longer) > _words(turns):
+                turns = longer
+        except Exception as e:
+            print("script expansion failed, using first draft:", type(e).__name__)
+    return turns
