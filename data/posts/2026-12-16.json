@@ -1,0 +1,110 @@
+{
+ "date": "2026-12-16",
+ "kind": "daily",
+ "title": "OpenAI's Skydive, Gemini Agent and refusal-removal research",
+ "tldr": [
+  "OpenAI shipped Skydive, a faster computer-use mode for ChatGPT on macOS, and Google began rolling out a free Gemini Agent.",
+  "Microsoft Research reports a refusal-removal technique and a defense that held up against it, and an open-source Skydive clone is trending on GitHub."
+ ],
+ "sections": [
+  {
+   "name": "Top stories",
+   "stories": [
+    {
+     "headline": "OpenAI's Skydive speeds up ChatGPT's computer control on macOS",
+     "body": "OpenAI is upgrading the ChatGPT macOS app with Skydive, which runs on a new model, GPT-6.1 Terra, and which OpenAI says does tasks in a fraction of the time a human would take. Latent Space's headline puts the speedup at 10x-26x for realtime computer use and asks what changes when you and the model share the same Mac at once.",
+     "why": "If you build computer-use agents, this sets a new latency bar. The speedup figures come from a headline and OpenAI's own claims, so test them yourself before trusting them.",
+     "links": [
+      {
+       "label": "The Verge",
+       "url": "https://www.theverge.com/ai-artificial-intelligence/1055846/openai-skydive-chatgpt-computer-use"
+      },
+      {
+       "label": "Latent Space",
+       "url": "https://latent.space/p/ainews-template-substack-style-6ccd999f58f86e89/"
+      }
+     ]
+    },
+    {
+     "headline": "Google starts rolling out a free Gemini Agent",
+     "body": "The Gemini Agent is rolling out in the Gemini app today and lives in a single continuous chat across mobile, web, macOS and Windows. A Hacker News thread about it has 582 points and 285 comments.",
+     "why": "A free agent that follows the user across devices raises the baseline consumers will expect from agent products.",
+     "links": [
+      {
+       "label": "Ars Technica",
+       "url": "https://arstechnica.com/ai/2026/12/the-free-gemini-agent-begins-rolling-out-in-gemini-app-today/"
+      },
+      {
+       "label": "Hacker News",
+       "url": "https://gemini.google/overview/agent/"
+      }
+     ]
+    },
+    {
+     "headline": "Microsoft: a training-based defense held up against a new refusal-removal technique",
+     "body": "Microsoft Research reports that Sparbliterate, a new technique, removes refusal behavior more effectively than existing methods, using small model edits. Fool's Gold, a defense that makes harmful answers unreliable, remained effective against it.",
+     "why": "If you ship open-weights models, refusal behavior can be edited out, so safety work that survives such edits is worth tracking.",
+     "links": [
+      {
+       "label": "Microsoft Research",
+       "url": "https://www.microsoft.com/en-us/research/blog/small-model-edits-can-remove-ai-refusal-behavior-but-a-training-based-defense-persists/"
+      }
+     ]
+    },
+    {
+     "headline": "Two papers on agentic RL and test-time search",
+     "body": "ArtRL rewrites tasks online during agentic RL, because fixed tasks end up either trivially solved or out of reach and both give no learning signal. \"Thanks for Failing\" looks at using wrong attempts to improve test-time search.",
+     "why": "Both target training and rollout pipelines where plateaus and wasted samples cost real compute. The snippets are thin, so read the papers before borrowing the methods.",
+     "links": [
+      {
+       "label": "HF Daily Papers",
+       "url": "https://huggingface.co/papers/2612.21970"
+      },
+      {
+       "label": "HF Daily Papers",
+       "url": "https://huggingface.co/papers/2612.21487"
+      }
+     ]
+    },
+    {
+     "headline": "shot-scraper video lets agents record what they did",
+     "body": "Simon Willison's shot-scraper CLI has a `video` command that takes a YAML description of a sequence of browser steps and records it. He wrote it up as Datasette Advent Day 13, pitched at having agents make videos of their work.",
+     "why": "A short recording is an easy way to review what a coding or browser agent did without reading a full trace.",
+     "links": [
+      {
+       "label": "Simon Willison",
+       "url": "https://simonwillison.net/2026/Dec/13/shot-scraper-video/"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Trending Now",
+   "stories": [
+    {
+     "headline": "\"freefall\" claims to be an open-source Skydive alternative",
+     "body": "A new GitHub repo, walidboulanouar/freefall, describes itself as a voice and screen agent for macOS that works with any model. It collected 2,794 stars in under two days. It is Python, and those stars are the only evidence of quality in the listing.",
+     "why": "The speed of the clone shows how much demand there is for model-agnostic computer-use agents on the desktop.",
+     "links": [
+      {
+       "label": "GitHub (new & rising)",
+       "url": "https://github.com/walidboulanouar/freefall"
+      }
+     ]
+    },
+    {
+     "headline": "HN post claims Antigravity CLI wrote 287 GB for a 25 MB log",
+     "body": "A Hacker News post (532 points, 221 comments) says Google's Antigravity CLI wrote 287 GB in about 3.5 hours for a 25 MB background task log. This is a community report, and I haven't seen Google's response.",
+     "why": "If you run agent CLIs on shared or small disks, watch their disk writes and log handling.",
+     "links": [
+      {
+       "label": "Hacker News",
+       "url": "https://github.com/google-antigravity/antigravity-cli/issues/1641"
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}
