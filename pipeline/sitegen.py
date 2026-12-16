@@ -2,7 +2,7 @@
 import glob, html, json, os, re, urllib.parse
 from datetime import datetime, timezone
 from email.utils import format_datetime
-from common import ROOT, SITE_URL, SITE_NAME, TAGLINE, HOSTS
+from common import text, dicts, strings, ROOT, SITE_URL, SITE_NAME, TAGLINE, HOSTS
 
 esc = html.escape
 CSS = """
@@ -104,7 +104,7 @@ def badge(p):
 
 
 def md(s):
-    s = esc(s or "")
+    s = esc(text(s))
     s = re.sub(r"`([^`]+)`", r"<code>\1</code>", s)
     return re.sub(r"\*\*([^*]+)\*\*", r"<b>\1</b>", s)
 
@@ -115,7 +115,7 @@ def fmt_dur(sec):
 
 def safe_url(u):
     """Only http(s) links from feeds/social posts are allowed into href attributes."""
-    u = (u or "").strip()
+    u = text(u)
     return esc(u, quote=True) if re.match(r"https?://", u, re.I) else "#"
 
 
@@ -175,20 +175,29 @@ def about_html():
 
 
 def host_of(u):
-    m = re.match(r"https?://(?:www\.)?([^/:?#]+)", (u or "").strip(), re.I)
+    m = re.match(r"https?://(?:www\.)?([^/:?#]+)", text(u), re.I)
     return m.group(1) if m else ""
 
 
 def pills(links):
-    out = "".join(f'<a href="{safe_url(l["url"])}" rel="noopener noreferrer">{esc(l["label"])}'
-                  + (f'<small>{esc(host_of(l["url"]))}</small>' if host_of(l["url"]) else "") + "</a>" for l in links)
+    out = ""
+    for l in dicts(links):
+        url, host = l.get("url"), host_of(l.get("url"))
+        label = text(l.get("label")) or host
+        if label:
+            out += (f'<a href="{safe_url(url)}" rel="noopener noreferrer">{esc(label)}'
+                    + (f"<small>{esc(host)}</small>" if host else "") + "</a>")
     return f'<div class="src"><span class="k">Sources</span>{out}</div>' if out else ""
 
 
 def story_html(st, top=False):
+    """Returns "" for a malformed story (no headline or body) so one bad entry can't break the build."""
+    if not isinstance(st, dict) or not text(st.get("headline")) or not text(st.get("body")):
+        return ""
     tag = '<span class="tag">Top story</span>' if top else ""
-    return (f'<article class="story{" top" if top else ""}">{tag}<h3>{md(st["headline"])}</h3><p>{md(st["body"])}</p>'
-            f'<div class="why"><span class="k">Why it matters</span>{md(st["why"])}</div>{pills(st.get("links", []))}</article>')
+    why = f'<div class="why"><span class="k">Why it matters</span>{md(st.get("why"))}</div>' if text(st.get("why")) else ""
+    return (f'<article class="story{" top" if top else ""}">{tag}<h3>{md(st.get("headline"))}</h3><p>{md(st.get("body"))}</p>'
+            f'{why}{pills(st.get("links"))}</article>')
 
 
 def slug(n):
@@ -203,34 +212,53 @@ def masthead(p, num):
 def post_html(p, num=1):
     daily = kind_of(p) == "daily"
     parts, chips = [], []
-    for i, sec in enumerate(p["sections"]):
-        name, sid = sec["name"], slug(sec["name"])
-        trending = name.strip().lower() == "trending now"
+    for sec in dicts(p.get("sections")):
+        valid = [st for st in dicts(sec.get("stories")) if story_html(st)]
+        if not valid:
+            continue
+        i = len(parts)  # position among rendered sections, so the first good story gets "Top story"
+        name = text(sec.get("name")) or "Top stories"
+        sid = slug(name)
+        trending = name.lower() == "trending now"
         cls = "sec trending" if trending else f"sec s{i % 5 + 1}"
         label = f'<span class="flame" aria-hidden="true">🔥</span>Trending Now' if trending else esc(name)
         chips.append(f'<a href="#{sid}">{"🔥 " if trending else ""}{esc(name)}</a>')
-        stories = "".join(story_html(st, top=(not daily and i == 0 and j == 0)) for j, st in enumerate(sec["stories"]))
+        stories = "".join(story_html(st, top=(not daily and i == 0 and j == 0)) for j, st in enumerate(valid))
         parts.append(f'<section class="{cls}" id="{sid}" aria-labelledby="{sid}-h"><h2 class="bar" id="{sid}-h">{label}</h2>{stories}</section>')
     secs = "".join(parts)
     toc = f'<nav class="toc" aria-label="Sections"><span class="lbl">Jump to</span>{"".join(chips)}</nav>' if len(chips) > 1 else ""
-    box = f'<aside class="box" aria-label="In this issue"><h2>In this issue</h2><ol>{"".join(f"<li>{md(x)}</li>" for x in p["tldr"])}</ol></aside>'
-    head = masthead(p, num) + f'<h1 class="title">{esc(p["title"])}</h1>'
+    points = "".join(f"<li>{md(x)}</li>" for x in strings(p.get("tldr")))
+    box = f'<aside class="box" aria-label="In this issue"><h2>In this issue</h2><ol>{points}</ol></aside>' if points else ""
+    head = masthead(p, num) + f'<h1 class="title">{esc(title_of(p))}</h1>'
     if daily:
         return (f'<article class="daily-post">{head}{box}{toc}{secs}'
                 f'<p class="meta" style="margin:22px 20px 0">The weekly deep-dive and podcast comes out every Thursday. <a href="{SITE_URL}/archive.html">Archive →</a></p></article>')
-    audio = p.get("audio")
+    audio = audio_of(p)
     player = ""
     if audio:
         player = (f'<section class="player" aria-label="Podcast"><div class="k">Podcast</div><div class="h">🎧 Listen to this issue, {fmt_dur(audio["duration"])}</div>'
                   f'<p class="w">With {HOSTS["A"]} and {HOSTS["B"]} (AI voices) · <a href="{SITE_URL}/podcast.xml">subscribe in your podcast app</a></p>'
                   f'<audio controls preload="none" aria-label="Episode audio" src="{SITE_URL}/{audio["file"]}"></audio></section>')
-    tr = "".join(f"<li>{md(t['text'])}" + pills(t.get("links", [])).replace('<span class="k">Sources</span>', "") + "</li>" for t in p.get("try_this", []))
+    tr = "".join(f"<li>{md(t.get('text'))}" + pills(t.get("links")).replace('<span class="k">Sources</span>', "") + "</li>"
+                 for t in dicts(p.get("try_this")) if text(t.get("text")))
     tryit = f'<section class="try"><h2>Try this week</h2><ul>{tr}</ul></section>' if tr else ""
     transcript = ""
-    if p.get("script"):
-        transcript = '<details><summary>Read the transcript</summary><div class="tr">' + "".join(
-            f"<p><b>{HOSTS[t['speaker']]}:</b> {esc(t['text'])}</p>" for t in p["script"]) + "</div></details>"
+    turns = "".join(f"<p><b>{HOSTS[t['speaker']]}:</b> {esc(t['text'])}</p>"
+                    for t in dicts(p.get("script")) if t.get("speaker") in ("A", "B") and text(t.get("text")))
+    if turns:
+        transcript = f'<details><summary>Read the transcript</summary><div class="tr">{turns}</div></details>'
     return f'<article>{head}{player}{box}{toc}{secs}{tryit}{transcript}</article>'
+
+
+def title_of(p):
+    return text(p.get("title")) or f"{SITE_NAME}, {p['date']}"
+
+
+def audio_of(p):
+    """The post's audio info, or None unless it is complete enough to link and list in the feed."""
+    a = p.get("audio")
+    ok = isinstance(a, dict) and text(a.get("file")) and all(isinstance(a.get(k), (int, float)) for k in ("duration", "bytes"))
+    return a if ok else None
 
 
 def nice_date(d):
@@ -244,13 +272,14 @@ def build():
     write(f"{ROOT}/assets/style.css", CSS)
     os.makedirs(f"{ROOT}/posts", exist_ok=True)
     for p in posts:
-        write(f"{ROOT}/posts/{p['date']}.html", page(f"{p['title']} · {SITE_NAME}", post_html(p, nums[p["date"]]), " ".join(p["tldr"])[:200], depth=1, path=f"posts/{p['date']}.html"))
+        write(f"{ROOT}/posts/{p['date']}.html", page(f"{title_of(p)} · {SITE_NAME}", post_html(p, nums[p["date"]]), " ".join(strings(p.get("tldr")))[:200], depth=1, path=f"posts/{p['date']}.html"))
 
     def card(p, compact=False, lead=False):
-        a = f' · 🎧 {fmt_dur(p["audio"]["duration"])}' if p.get("audio") and kind_of(p) == "weekly" else ""
-        blurb = "" if compact else f'<div>{esc(p["tldr"][0]) if p["tldr"] else ""}</div>'
+        a = f' · 🎧 {fmt_dur(audio_of(p)["duration"])}' if audio_of(p) and kind_of(p) == "weekly" else ""
+        tldr = strings(p.get("tldr"))
+        blurb = "" if compact else f'<div>{esc(tldr[0]) if tldr else ""}</div>'
         return (f'<div class="card{" compact" if compact else ""}{" lead" if lead else ""}" data-kind="{kind_of(p)}"><div class="meta">{badge(p)} <span class="badge issue">#{nums[p["date"]]}</span> '
-                f'<time datetime="{p["date"]}">{nice_date(p["date"])}</time>{a}</div><h3><a class="t" href="{SITE_URL}/posts/{p["date"]}.html">{esc(p["title"])}</a></h3>'
+                f'<time datetime="{p["date"]}">{nice_date(p["date"])}</time>{a}</div><h3><a class="t" href="{SITE_URL}/posts/{p["date"]}.html">{esc(title_of(p))}</a></h3>'
                 f'{blurb}</div>')
     hero = (f'<section class="hero"><h1>Context <span>Window</span></h1><p>{TAGLINE}</p><a class="btn" href="{SITE_URL}/feed.xml">Subscribe via RSS</a>'
             f'<a class="btn alt" href="{SITE_URL}/podcast.xml">🎙 Podcast feed</a></section>')
@@ -260,8 +289,8 @@ def build():
     if weeklies:
         p = weeklies[0]
         pl = ""
-        if p.get("audio"):
-            pl = (f'<section class="player" aria-label="Podcast"><div class="k">Podcast</div><div class="h">🎧 Listen to this issue, {fmt_dur(p["audio"]["duration"])}</div>'
+        if audio_of(p):
+            pl =(f'<section class="player" aria-label="Podcast"><div class="k">Podcast</div><div class="h">🎧 Listen to this issue, {fmt_dur(p["audio"]["duration"])}</div>'
                   f'<p class="w">With {HOSTS["A"]} and {HOSTS["B"]} (AI voices)</p>'
                   f'<audio controls preload="none" aria-label="Latest episode audio" src="{SITE_URL}/{p["audio"]["file"]}"></audio></section>')
         latest = f'<h2>Latest weekly issue</h2>{card(p, lead=True)}{pl}'
@@ -283,14 +312,14 @@ cards.forEach(function(c){c.hidden=!(f[0]==='all'||c.getAttribute('data-kind')==
 
     now = format_datetime(datetime.now(timezone.utc))
     def rfc(d): return format_datetime(datetime.strptime(d, "%Y-%m-%d").replace(hour=7, tzinfo=timezone.utc))
-    items = "".join(f"<item><title>{esc(p['title'])}</title><link>{SITE_URL}/posts/{p['date']}.html</link><guid>{SITE_URL}/posts/{p['date']}.html</guid>"
-                    f"<pubDate>{rfc(p['date'])}</pubDate><category>{'Daily brief' if kind_of(p) == 'daily' else 'Weekly'}</category><description>{esc(' '.join(p['tldr']))}</description></item>" for p in posts[:30])
+    items = "".join(f"<item><title>{esc(title_of(p))}</title><link>{SITE_URL}/posts/{p['date']}.html</link><guid>{SITE_URL}/posts/{p['date']}.html</guid>"
+                    f"<pubDate>{rfc(p['date'])}</pubDate><category>{'Daily brief' if kind_of(p) == 'daily' else 'Weekly'}</category><description>{esc(' '.join(strings(p.get('tldr'))))}</description></item>" for p in posts[:30])
     write(f"{ROOT}/feed.xml", f'<?xml version="1.0" encoding="UTF-8"?><rss version="2.0"><channel><title>{SITE_NAME}</title><link>{SITE_URL}/</link>'
                                         f"<description>{esc(TAGLINE)}</description><lastBuildDate>{now}</lastBuildDate>{items}</channel></rss>")
-    eps = "".join(f"""<item><title>{esc(p['title'])}</title><link>{SITE_URL}/posts/{p['date']}.html</link><guid isPermaLink="false">cw-{p['date']}</guid>
-<pubDate>{rfc(p['date'])}</pubDate><description>{esc(' '.join(p['tldr']))}</description>
+    eps = "".join(f"""<item><title>{esc(title_of(p))}</title><link>{SITE_URL}/posts/{p['date']}.html</link><guid isPermaLink="false">cw-{p['date']}</guid>
+<pubDate>{rfc(p['date'])}</pubDate><description>{esc(' '.join(strings(p.get('tldr'))))}</description>
 <enclosure url="{SITE_URL}/{p['audio']['file']}" length="{p['audio']['bytes']}" type="audio/mpeg"/><itunes:duration>{int(p['audio']['duration'])}</itunes:duration><itunes:explicit>false</itunes:explicit></item>"""
-                  for p in posts if p.get("audio"))
+                  for p in posts if audio_of(p))
     write(f"{ROOT}/podcast.xml", f"""<?xml version="1.0" encoding="UTF-8"?><rss version="2.0" xmlns:itunes="http://www.itunes.com/dtds/podcast-1.0.dtd"><channel>
 <title>{SITE_NAME}</title><link>{SITE_URL}/</link><language>en</language><description>{esc(TAGLINE)} Hosted by {HOSTS['A']} and {HOSTS['B']} (AI voices).</description>
 <itunes:author>{SITE_NAME}</itunes:author><itunes:summary>{esc(TAGLINE)}</itunes:summary><itunes:explicit>false</itunes:explicit>

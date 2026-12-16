@@ -12,6 +12,22 @@ HOSTS = {"A": "Maya", "B": "Theo"}
 UA = "Mozilla/5.0 (compatible; ContextWindowDigest/1.0)"
 
 
+def text(x):
+    """A stripped string from an untrusted (model-written) value; "" for anything that isn't a string."""
+    return x.strip() if isinstance(x, str) else ""
+
+
+def dicts(x):
+    """The dict items of a list; [] for anything that isn't a list."""
+    return [i for i in x if isinstance(i, dict)] if isinstance(x, list) else []
+
+
+def strings(x):
+    """Non-empty strings from a list (a bare string counts as a one-item list)."""
+    x = [x] if isinstance(x, str) else x
+    return [text(i) for i in x if text(i)] if isinstance(x, list) else []
+
+
 def api_key():
     k = os.environ.get("OPENROUTER_API_KEY")
     if k:

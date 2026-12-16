@@ -1,6 +1,6 @@
 """LLM editorial layer: rank/cluster candidates into a digest, then write the two-host script."""
 import json
-from common import llm_json, HOSTS, SITE_NAME
+from common import llm_json, text, dicts, strings, HOSTS, SITE_NAME
 
 DIGEST_SYS = f"""You are the editor of "{SITE_NAME}", a newsletter for working AI engineers (people who build with LLMs: agents, RAG, inference, evals, open-weights models, tooling).
 From a numbered list of candidate stories, write the issue. Rules:
@@ -42,29 +42,53 @@ Rules:
 Return ONLY JSON: {{"turns":[{{"speaker":"A"|"B","text":str}}]}}"""
 
 
+MIN_STORIES = 3
+
+
+def normalise_digest(d, cands, date_str, kind="weekly"):
+    """Turn the model's parsed reply into the shape the rest of the pipeline relies on."""
+    daily = kind == "daily"
+    d = d if isinstance(d, dict) else {}
+
+    # Map ids -> real URLs (the model never writes URLs itself, so no hallucinated links)
+    def links(ids):
+        out, seen = [], set()
+        for i in (ids if isinstance(ids, list) else [])[:3]:
+            if type(i) is int and 0 <= i < len(cands) and cands[i]["url"] not in seen:
+                seen.add(cands[i]["url"])
+                out.append({"label": cands[i]["source"], "url": cands[i]["url"]})
+        return out
+
+    sections = []
+    for s in dicts(d.get("sections")):
+        stories = [{"headline": text(st.get("headline")), "body": text(st.get("body")),
+                    "why": text(st.get("why")), "links": links(st.get("ids"))}
+                   for st in dicts(s.get("stories")) if text(st.get("headline")) and text(st.get("body"))]
+        if stories:
+            sections.append({"name": text(s.get("name")) or "Top stories", "stories": stories})
+    if daily:  # enforce the short format even if the model overshoots
+        sections = sections[:2]
+    count = sum(len(s["stories"]) for s in sections)
+    if count < MIN_STORIES:
+        raise ValueError(f"{kind} digest has only {count} usable stories "
+                         f"(need {MIN_STORIES}, each with a headline and body)")
+
+    tldr = strings(d.get("tldr"))
+    out = {"title": text(d.get("title")) or f"{'Daily brief' if daily else 'Weekly issue'}, {date_str}",
+           "tldr": tldr[:3] if daily else tldr, "sections": sections}
+    tries = [{"text": text(t.get("text")), "links": links(t.get("ids"))}
+             for t in dicts(d.get("try_this")) if text(t.get("text"))]
+    if tries and not daily:
+        out["try_this"] = tries
+    return out
+
+
 def write_digest(cands, date_str, kind="weekly"):
     daily = kind == "daily"
     listing = "\n".join(f"[{i}] ({c['source']}){' [SOCIAL]' if c.get('social') else ''} {c['title']} :: {c['snippet'][:300]}" for i, c in enumerate(cands))
     d = llm_json(DAILY_SYS if daily else DIGEST_SYS, f"{'Brief' if daily else 'Issue'} date: {date_str}\nCandidates:\n{listing}",
                  max_tokens=3000 if daily else 8000)
-    # Map ids -> real URLs (the model never writes URLs itself, so no hallucinated links)
-    def links(ids):
-        out, seen = [], set()
-        for i in (ids or [])[:3]:
-            if isinstance(i, int) and 0 <= i < len(cands) and cands[i]["url"] not in seen:
-                seen.add(cands[i]["url"])
-                out.append({"label": cands[i]["source"], "url": cands[i]["url"]})
-        return out
-    for s in d["sections"]:
-        for st in s["stories"]:
-            st["links"] = links(st.pop("ids", []))
-    if daily:  # enforce the short format even if the model overshoots
-        d["sections"] = d["sections"][:2]
-        d["tldr"] = d["tldr"][:3]
-        d.pop("try_this", None)
-    for t in d.get("try_this", []):
-        t["links"] = links(t.pop("ids", []))
-    return d
+    return normalise_digest(d, cands, date_str, kind)
 
 
 def digest_as_text(d):
@@ -72,7 +96,8 @@ def digest_as_text(d):
     for s in d["sections"]:
         parts.append(f"## {s['name']}")
         for st in s["stories"]:
-            parts.append(f"- {st['headline']}: {st['body']} Why it matters: {st['why']}")
+            why = f" Why it matters: {st['why']}" if st.get("why") else ""
+            parts.append(f"- {st['headline']}: {st['body']}{why}")
     parts.append("Try this week: " + " ".join(t["text"] for t in d.get("try_this", [])))
     return "\n".join(parts)
 
