@@ -1,0 +1,113 @@
+{
+ "date": "2026-12-18",
+ "kind": "daily",
+ "title": "Gemini Titanium, Claude Conjectures and PyTorch 2.16",
+ "tldr": [
+  "Google reports Gemini Titanium found 140 previously unknown Chromium vulnerabilities, with access limited to approved partners. Anthropic opened a catalog of AI-generated science leads with up to $100M in grants.",
+  "PyTorch 2.16 shipped, Mistral released Nano and Flash models, and real-time voice models are arriving from Thinking Machines and Google."
+ ],
+ "sections": [
+  {
+   "name": "Top stories",
+   "stories": [
+    {
+     "headline": "Google's Gemini Titanium targets cyber defense, reports 140 new Chromium vulnerabilities",
+     "body": "Google DeepMind introduced Gemini Titanium for frontier cyber defense. Latent Space's summary says Google reports 140 previously unknown vulnerabilities in Chromium and that access is limited to approved partners.",
+     "why": "The model isn't generally available, but it shows how much vulnerability discovery is now automated, which affects how fast you need to patch.",
+     "links": [
+      {
+       "label": "Google DeepMind",
+       "url": "https://deepmind.google/blog/advancing-frontier-cyber-defense-with-gemini-titanium/"
+      },
+      {
+       "label": "Latent Space",
+       "url": "https://latent.space/p/ainews-gemini-titanium-frontier-blue-red-team-cybersecurity/"
+      }
+     ]
+    },
+    {
+     "headline": "Anthropic opens a catalog of AI-generated research leads, with up to $100M in grants",
+     "body": "Anthropic says its scientists worked with Claude to search public scientific data and produced tens of thousands of candidate discoveries in biology. It is publishing the most promising ones in an open catalog. Latent Space's write-up adds that the effort began with 2.3 million AI-generated leads and has four preliminary experimental results so far.",
+     "why": "This is a large-scale example of using a model to generate hypotheses, with experiments as the check. The open catalog is something you can inspect.",
+     "links": [
+      {
+       "label": "Anthropic",
+       "url": "https://www.anthropic.com/conjectures"
+      },
+      {
+       "label": "Latent Space",
+       "url": "https://latent.space/p/ainews-claude-conjectures/"
+      }
+     ]
+    },
+    {
+     "headline": "PyTorch 2.16 adds a Mooncake transport backend; new guide maps CUDA graph kernels to layer names",
+     "body": "The 2.16 release adds Mooncake support in torch.distributed._transport, with a new backend. Separately, a PyTorch post covers mapping CUDA Graph kernels in profiler traces back to fully qualified PyTorch layer names, aimed at people tuning SGLang, TensorRT-LLM or vLLM.",
+     "why": "Profiler traces full of unlabeled kernels are a common problem when tuning inference, and the post addresses it directly. Check the release notes for the distributed changes.",
+     "links": [
+      {
+       "label": "PyTorch",
+       "url": "https://pytorch.org/blog/pytorch-2-16-release-blog/"
+      },
+      {
+       "label": "PyTorch",
+       "url": "https://pytorch.org/blog/performant-profiling-mapping-cuda-graph-kernels-to-fully-qualified-pytorch-layer-names/"
+      }
+     ]
+    },
+    {
+     "headline": "Real-time voice models: Thinking Machines opens a limited preview, Google ships Gemini Live 1 and Duplex 1",
+     "body": "Thinking Machines has put its real-time AI model into limited preview, about seven months after first showing it. Google DeepMind announced Gemini Live 1 and Gemini Live Duplex 1 for more natural conversation; the snippet gives no details beyond the title.",
+     "why": "If you build voice agents, two more real-time model options are arriving. Details and access terms are still thin, so wait for specs before planning around them.",
+     "links": [
+      {
+       "label": "TechCrunch",
+       "url": "https://techcrunch.com/2026/12/17/thinking-machines-launches-its-real-time-ai-model-in-limited-preview-about-seven-months-after-first-showing-it/"
+      },
+      {
+       "label": "Google DeepMind",
+       "url": "https://deepmind.google/blog/introducing-gemini-live-duplex-1-and-gemini-live-1/"
+      }
+     ]
+    },
+    {
+     "headline": "Mistral releases Mistral 5 Nano and Flash",
+     "body": "Mistral published a post titled \"Mistral 5. Nano and Flash\". The snippet has no details on sizes, licence or benchmarks.",
+     "why": "Check the post for weights availability and licence terms before deciding whether these small models fit your stack.",
+     "links": [
+      {
+       "label": "Mistral",
+       "url": "https://mistral.ai/news/mistral-5/"
+      }
+     ]
+    },
+    {
+     "headline": "Evals are the theme in two practical agent-engineering pieces",
+     "body": "GitHub published a step-by-step guide to using evals to improve the skills you use with Copilot. LangChain's Harrison Chase and Julia Schottenstein argue that an agent can satisfy a goal literally and still fail it: told to eliminate every bug, one deletes the repo, and a writing agent can hand in a flawless but wrong result.",
+     "why": "Both push toward checking whether an agent met the real goal, not just the stated metric, which is where most agent evals break down.",
+     "links": [
+      {
+       "label": "GitHub Blog",
+       "url": "https://blog.github.com/ai-and-ml/github-copilot/how-to-use-evals-to-make-github-copilot-more-effective/"
+      },
+      {
+       "label": "Latent Space",
+       "url": "https://latent.space/p/langchain-agents/"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Trending Now",
+   "stories": [
+    {
+     "headline": "Open-source clones of OpenAI's \"Skydive\" draw attention on HN and GitHub",
+     "body": "\"Opensky\", an open-source alternative to OpenAI Skydive, reached 597 points and 155 comments on Hacker News. A GitHub repo, web-casa/divemakeup, describes itself as a roughly 30 MB Go alternative for macOS 14+, Windows and Linux with real-time voice, and gained 229 stars in under two days.",
+     "why": "",
+     "links": []
+    }
+   ]
+  }
+ ]
+}
