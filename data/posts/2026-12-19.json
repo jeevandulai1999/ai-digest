@@ -1,0 +1,110 @@
+{
+ "date": "2026-12-19",
+ "kind": "daily",
+ "title": "Live duplex models land; Anthropic limits its own research",
+ "tldr": [
+  "OpenAI shipped GPT-Live-1.2 with full-duplex video, and Latent Space says Google and Thinking Machines released live interaction models in the same three days. Anthropic says it will block pretraining research on its next Opus model.",
+  "Gemini Helium and GLM 5.4 on Bedrock are new models to test, and Hugging Face opened an Xet-optimized container registry."
+ ],
+ "sections": [
+  {
+   "name": "Top stories",
+   "stories": [
+    {
+     "headline": "OpenAI adds full-duplex video with GPT-Live-1.2",
+     "body": "GPT-Live-1.2 is in ChatGPT and the OpenAI API. It can see what you share through the camera while it listens and responds in real time. Latent Space says OpenAI, Google and Thinking Machines each released a live interaction model in three days.",
+     "why": "If you build voice or multimodal agents, real-time video input through the API is now something you can test against your own latency and interruption requirements.",
+     "links": [
+      {
+       "label": "OpenAI",
+       "url": "https://openai.com/index/introducing-gpt-live-1-2"
+      },
+      {
+       "label": "TechCrunch",
+       "url": "https://techcrunch.com/2026/12/18/openai-adds-live-video-chat-to-chatgpt/"
+      },
+      {
+       "label": "Latent Space",
+       "url": "https://latent.space/p/ainews-gpt-live-1-2/"
+      }
+     ]
+    },
+    {
+     "headline": "Anthropic will block pretraining research on its next Opus model",
+     "body": "Responsible Scaling Officer Sam McCandlish says Anthropic will block pretraining research on the next Opus model. It will also slow how quickly Claude improves at LLM research and development. TechCrunch notes this sits against Wall Street projections of trillion-dollar revenues for the company.",
+     "why": "A lab limiting its own model's help with AI R&D is a policy signal that could affect what future models allow.",
+     "links": [
+      {
+       "label": "Anthropic",
+       "url": "https://www.anthropic.com/news/expanding-safeguards-ai-research"
+      },
+      {
+       "label": "TechCrunch",
+       "url": "https://techcrunch.com/2026/12/18/anthropic-wants-to-pace-ai-development-wall-street-is-betting-on-acceleration/"
+      }
+     ]
+    },
+    {
+     "headline": "Gemini Helium replaces Gemini 4 Hydrogen",
+     "body": "According to Ars Technica, Gemini Helium is available today and replaces the month-old Gemini 4 Hydrogen. Ars says it outclasses Hydrogen while using fewer tokens. The snippet gives no benchmarks or pricing.",
+     "why": "If you are pinned to Hydrogen, re-run your evals and check token usage before switching.",
+     "links": [
+      {
+       "label": "Ars Technica",
+       "url": "https://arstechnica.com/ai/2026/12/google-drops-ai-version-numbers-announces-gemini-helium-as-new-lightweight-option/"
+      }
+     ]
+    },
+    {
+     "headline": "GLM 5.4 from Z.ai arrives on Amazon Bedrock",
+     "body": "Z.ai's latest flagship model is now on Bedrock. AWS's walkthrough covers the console, calling it from Python, and connecting it to OpenCode for coding assistance.",
+     "why": "It gives teams already on Bedrock another flagship model to try for coding work without a new vendor contract.",
+     "links": [
+      {
+       "label": "AWS ML Blog",
+       "url": "https://aws.amazon.com/blogs/machine-learning/introducing-glm-5-4-on-amazon-bedrock/"
+      }
+     ]
+    },
+    {
+     "headline": "Hugging Face opens an Xet-optimized container registry",
+     "body": "PyTorch and vLLM are partnering with Hugging Face on cr.hf.co, a Xet-optimized container registry that is now available to all. PyTorch's nightly and CI images are part of the launch.",
+     "why": "Pulling large ML images is slow in CI and deployment, so a registry tuned for them could shorten those steps.",
+     "links": [
+      {
+       "label": "PyTorch",
+       "url": "https://pytorch.org/blog/pytorch-and-vllm-partner-with-hugging-face-on-xet-optimized-container-images/"
+      }
+     ]
+    },
+    {
+     "headline": "AWS shows per-agent cost attribution in Bedrock AgentCore",
+     "body": "The first post in a series covers attributing estimated costs to agents, sessions, traces and spans in AgentCore Observability. It also covers setting CloudWatch cost alarms. Agents pick their execution paths at runtime, so their costs are hard to predict.",
+     "why": "Per-session and per-span cost data is what you need to find runaway agent loops before the bill arrives.",
+     "links": [
+      {
+       "label": "AWS ML Blog",
+       "url": "https://aws.amazon.com/blogs/machine-learning/understanding-ai-agent-costs-agent-level-cost-visibility-with-amazon-bedrock-agentcore/"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Trending Now",
+   "stories": [
+    {
+     "headline": "HN thread: Google suspended a whole GCP project over a suspected Gemini terms violation",
+     "body": "A Hacker News post (457 points, 199 comments) describes Google suspending an entire GCP project over a suspected Gemini terms violation. The snippet gives no further detail, so treat it as one team's account.",
+     "why": "It is a reminder not to put production workloads and an LLM API on a single cloud account with no fallback.",
+     "links": [
+      {
+       "label": "Hacker News",
+       "url": "https://canarics.com/blog/google-suspended-our-gcp-project"
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}
