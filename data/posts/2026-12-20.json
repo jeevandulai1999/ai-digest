@@ -1,0 +1,110 @@
+{
+ "date": "2026-12-20",
+ "kind": "daily",
+ "title": "Anthropic's research limits, llama.cpp kernel fixes, and ChatGPT's UI stack",
+ "tldr": [
+  "Anthropic is drawing criticism over its restrictions on AI research, and OpenAI described how it built ChatGPT's Intelligent UI.",
+  "llama.cpp shipped CPU, CUDA and Vulkan fixes, PyTorch published a CUDA graph lesson from a live service, and Databricks open-sourced Unity Ontology."
+ ],
+ "sections": [
+  {
+   "name": "Top stories",
+   "stories": [
+    {
+     "headline": "Anthropic's limits on AI research draw fire over safety vs. competition",
+     "body": "TechCrunch asks whether Anthropic is restricting AI research for safety or to \"kneecap\" competitors, and quotes the company saying \"We expect this approach to be unpopular.\" Interconnects argues that Anthropic's guardrails against open science will increase AI risk. The snippets don't spell out the specific restrictions.",
+     "why": "If you rely on Anthropic models for research or open-weights work, watch for the details, because the argument is about who gets access to what.",
+     "links": [
+      {
+       "label": "TechCrunch",
+       "url": "https://techcrunch.com/2026/12/19/is-anthropic-restricting-ai-research-for-safety-or-to-kneecap-its-competitors/"
+      },
+      {
+       "label": "Interconnects",
+       "url": "https://www.interconnects.ai/p/anthropics-guardrails-against-open"
+      }
+     ]
+    },
+    {
+     "headline": "llama.cpp ships CPU, CUDA and Vulkan fixes",
+     "body": "The exact GELU fix (b13525) takes erfcf only in the tail where the cancellation happens; the snippet says erfcf costs 1.27x erff and made an FFN layer 10-13% slower on CPU. b13526 changes how Q heads are grouped for the indexed bias in the CUDA flash-attention kernel on Turing and newer. b13527 avoids 8-bit vector pack/unpack in Vulkan, which miscompiles on several Qualcomm Adreno GPUs.",
+     "why": "If you run local inference on CPU, recent NVIDIA cards, or Adreno phones, these builds fix correctness and speed problems.",
+     "links": [
+      {
+       "label": "llama.cpp releases",
+       "url": "https://github.com/ggml-org/llama.cpp/releases/tag/b13525"
+      },
+      {
+       "label": "llama.cpp releases",
+       "url": "https://github.com/ggml-org/llama.cpp/releases/tag/b13526"
+      },
+      {
+       "label": "llama.cpp releases",
+       "url": "https://github.com/ggml-org/llama.cpp/releases/tag/b13527"
+      }
+     ]
+    },
+    {
+     "headline": "OpenAI explains how it built Intelligent UI in ChatGPT",
+     "body": "OpenAI describes a new response format, a server-side compiler, a client runtime, and platform-native renderers. The snippet gives no further detail.",
+     "why": "It shows one production design for having a model emit structured UI that renders natively across platforms, which is useful if you build agent front ends.",
+     "links": [
+      {
+       "label": "OpenAI",
+       "url": "https://openai.com/index/how-we-built-intelligent-ui"
+      }
+     ]
+    },
+    {
+     "headline": "PyTorch team: CUDA graph capture is easy in a benchmark, harder inside a live service",
+     "body": "A PyTorch post on capturing a diffusion trajectory in a CUDA graph says torch.cuda.graph is simple in isolation. The harder lesson came when the captured graph ran in a speech service with other work on other threads.",
+     "why": "If you plan to use CUDA graphs in a multi-threaded serving stack, expect problems that a standalone benchmark won't show.",
+     "links": [
+      {
+       "label": "PyTorch",
+       "url": "https://pytorch.org/blog/capturing-a-diffusion-trajectory-in-a-cuda-graph-inside-a-running-speech-service/"
+      }
+     ]
+    },
+    {
+     "headline": "Databricks open-sources Unity Ontology, the context layer for its Genie agents",
+     "body": "Latent Space reports that Databricks open-sourced Unity Ontology, which it describes as the context layer for the Genie enterprise agents. The snippet is thin on technical detail.",
+     "why": "Enterprise agent vendors are competing over who owns the data-context layer, and this one is now open to inspect.",
+     "links": [
+      {
+       "label": "Latent Space",
+       "url": "https://latent.space/p/databricks-unity-ontology/"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Trending Now",
+   "stories": [
+    {
+     "headline": "HN: 107.9 tok/s on one RTX 3090 with Mistral 5 Nano (95B)",
+     "body": "A Show HN post with 414 points and 116 comments claims this throughput on a single RTX 3090. The snippet has no setup details, so treat the number as the poster's claim.",
+     "why": "If the claim holds up, it would matter for single-GPU local inference, so check the thread for the setup.",
+     "links": [
+      {
+       "label": "Hacker News",
+       "url": "https://github.com/V3sr/chonk.cpp"
+      }
+     ]
+    },
+    {
+     "headline": "HN: \"MIT + NO CLAUDE\" licence (MITNC-1.0) gets 1,827 points",
+     "body": "A post titled \"MIT + NO CLAUDE License (MITNC-1.0)\" drew 434 comments on Hacker News. The snippet doesn't describe the licence text.",
+     "why": "It points to developers experimenting with licence terms aimed at specific AI models, which could affect what code you can legally use.",
+     "links": [
+      {
+       "label": "Hacker News",
+       "url": "https://github.com/the-shop/mitnc"
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}
