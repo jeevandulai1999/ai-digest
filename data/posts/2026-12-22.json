@@ -1,0 +1,86 @@
+{
+ "date": "2026-12-22",
+ "kind": "daily",
+ "title": "Claude 5.6 ships with a pretraining restriction",
+ "tldr": [
+  "Anthropic released Claude Opus 5.6 and Sonnet 5.6 at unchanged prices, with Opus topping the Artificial Analysis index. The release is overshadowed by a new block on using Claude for AI research and pretraining.",
+  "Smaller infra news: faster on-device drafters for LFM3 and a run of llama.cpp backend fixes. Separately, OpenAI loosened restrictions on a cybersecurity model for defenders."
+ ],
+ "sections": [
+  {
+   "name": "Top stories",
+   "stories": [
+    {
+     "headline": "Claude Opus 5.6 and Sonnet 5.6 launch at unchanged prices",
+     "body": "Anthropic says the models improve coding, analysis and visual work, and both are on Amazon Bedrock. Artificial Analysis, quoted by Simon Willison, puts Opus 5.6 (max) at 65 on its Intelligence Index, up 3 points and #1, at under half the cost per task of the previous top scorer, Fable 5.2. Willison says pricing matches the predecessors.",
+     "why": "Same price with a higher benchmark score is worth re-running your own evals on, though the index figures come from a single third-party source.",
+     "links": [
+      {
+       "label": "Anthropic",
+       "url": "https://www.anthropic.com/claude-opus-5-6-and-sonnet-5-6"
+      },
+      {
+       "label": "Simon Willison",
+       "url": "https://simonwillison.net/2026/Dec/21/artificial-analysis/"
+      },
+      {
+       "label": "AWS ML Blog",
+       "url": "https://aws.amazon.com/blogs/machine-learning/introducing-claude-opus-5-6-and-claude-sonnet-5-6-on-aws/"
+      }
+     ]
+    },
+    {
+     "headline": "Anthropic restricts its models from AI research and pretraining use, and developers push back",
+     "body": "The Verge reports Anthropic is blocking its models from helping with some AI research, announced days before the release. A Hacker News thread (565 points) frames this as blocking Claude from being used to pretrain new models. Latent Space reports developer pushback under #DeClaude. Anthropic separately published what it learned from holding a frontier model back from capabilities research for 14 days.",
+     "why": "If your pipeline uses Claude for synthetic data, distillation or ML research tooling, check the new terms before depending on it.",
+     "links": [
+      {
+       "label": "The Verge",
+       "url": "https://www.theverge.com/ai-artificial-intelligence/1060317/claude-opus-sonnet-5-6-ai-restrictions"
+      },
+      {
+       "label": "Anthropic",
+       "url": "https://www.anthropic.com/news/piloting-a-speed-limit"
+      },
+      {
+       "label": "Latent Space",
+       "url": "https://latent.space/p/ainews-claude-opus-sonnet-5-6/"
+      }
+     ]
+    },
+    {
+     "headline": "OpenAI loosens restrictions on a new cybersecurity model for defenders",
+     "body": "After enterprise complaints, OpenAI released a cybersecurity model meant to help defenders patch systems faster, according to TechCrunch. In a separate essay, Satya Nadella criticised AI labs for creating a cybersecurity crisis and profiting from it.",
+     "why": "Refusal behaviour on security work is a practical blocker for defensive tooling, and vendors are now treating it as a product decision.",
+     "links": [
+      {
+       "label": "TechCrunch",
+       "url": "https://techcrunch.com/2026/12/21/openai-is-loosening-restrictions-on-its-models-for-cybersecurity-pros/"
+      },
+      {
+       "label": "TechCrunch",
+       "url": "https://techcrunch.com/2026/12/21/microsoft-ceo-blasts-ai-labs-for-creating-a-cybersecurity-crises-then-cashing-in-on-it/"
+      }
+     ]
+    },
+    {
+     "headline": "DFlash2 drafters make LFM3 up to 4.5x faster on laptops and phones",
+     "body": "Hugging Face lists DFlash2 drafters for LFM3 with up to 4.5x faster inference on laptops and phones. The snippet gives no further detail on the method or test setup.",
+     "why": "If you ship on-device models, speculative-decoding drafters are a cheap latency gain to evaluate.",
+     "links": [
+      {
+       "label": "Hugging Face",
+       "url": "https://huggingface.co/blog/LiquidAI/lfm3-dflash2"
+      }
+     ]
+    },
+    {
+     "headline": "llama.cpp builds: Metal cleanup, CUDA SSM fusion tiling, OpenCL quant fixes",
+     "body": "Recent builds remove the unused MetalKit framework from the Metal backend and tile the ssm_conv_state fusion along tokens for prompt batches on CUDA. Two OpenCL changes route Q4_0 and Q8_0 views through dequant-",
+     "why": "",
+     "links": []
+    }
+   ]
+  }
+ ]
+}
