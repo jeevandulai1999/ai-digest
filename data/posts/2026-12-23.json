@@ -1,0 +1,114 @@
+{
+ "date": "2026-12-23",
+ "kind": "daily",
+ "title": "Qwen3.6 agent tuned on traces, Claude 5.6 lands",
+ "tldr": [
+  "Zuora used production traces and multi-turn RL to move an incident-triage agent from Claude Sonnet 4.5 to open-weight Qwen3.6-27B. Claude Opus 5.6 and Sonnet 5.6 are now available through llm-anthropic.",
+  "llama.cpp shipped more OpenCL work and a server input check, PyTorch added a hook for customizing Linux wheels, and Hacker News is arguing about Opus 5.6's data-retention default."
+ ],
+ "sections": [
+  {
+   "name": "Top stories",
+   "stories": [
+    {
+     "headline": "Zuora swaps Claude Sonnet 4.5 for Qwen3.6-27B using only production traces",
+     "body": "Zuora moved its on-call incident-triage agent to the open-weight Qwen3.6-27B using Amazon Bedrock AgentCore optimization and SageMaker AI multi-turn reinforcement learning. AWS says P2 incident recall rose from 45.3% to 93.3% on live shadow traffic.",
+     "why": "It is a concrete example of turning your own agent traces into RL data to replace a closed model with a smaller open one. The numbers come from AWS's own write-up.",
+     "links": [
+      {
+       "label": "AWS ML Blog",
+       "url": "https://aws.amazon.com/blogs/machine-learning/zuora-closes-the-agent-optimization-loop-turning-production-traces-for-agentic-rl-with-amazon-bedrock-agentcore-and-amazon-sagemaker-ai/"
+      }
+     ]
+    },
+    {
+     "headline": "llama.cpp b13640\u2013b13643: more OpenCL coverage, plus a server slot check",
+     "body": "The OpenCL backend gains COL2IM_1D support, f32 to q8_0/q4_0 copies for KV cache shifting, 32-bit row index math in kernel_fwht, and on-disk caching of flash-attention programs. The server now rejects out-of-range id_slot values in slot actions.",
+     "why": "If you run llama.cpp on OpenCL devices or expose the server's slot endpoints, these are worth pulling in.",
+     "links": [
+      {
+       "label": "llama.cpp releases",
+       "url": "https://github.com/ggml-org/llama.cpp/releases/tag/b13643"
+      },
+      {
+       "label": "llama.cpp releases",
+       "url": "https://github.com/ggml-org/llama.cpp/releases/tag/b13642"
+      },
+      {
+       "label": "llama.cpp releases",
+       "url": "https://github.com/ggml-org/llama.cpp/releases/tag/b13641"
+      }
+     ]
+    },
+    {
+     "headline": "Claude Opus 5.6 and Sonnet 5.6 added to the llm-anthropic plugin",
+     "body": "llm-anthropic 0.32 adds claude-opus-5.6 and claude-sonnet-5.6. In a separate release, Simon Willison says Opus 5.6 spotted a bug in datasette-export-database where a malicious filename could trigger code execution; 0.3a3 fixes it.",
+     "why": "You can call the new models from the LLM CLI now. The security find is a single maintainer's account, but it is a practical case of using a model as a code reviewer.",
+     "links": [
+      {
+       "label": "Simon Willison",
+       "url": "https://simonwillison.net/2026/Dec/22/llm-anthropic/"
+      },
+      {
+       "label": "Simon Willison",
+       "url": "https://simonwillison.net/2026/Dec/22/datasette-export-database/"
+      }
+     ]
+    },
+    {
+     "headline": "Nested-MoE: one pretrained MoE, a family of memory budgets",
+     "body": "A new paper starts from the problem that MoE models activate few experts per token but still keep every routed expert in memory, so one checkpoint can't fit different memory tiers. It proposes learning a model family across memory budgets from a single pretrained MoE, instead of separate checkpoints per tier.",
+     "why": "If it holds up, you could ship one MoE checkpoint and serve it on different hardware. The snippet gives no results, so check the paper before relying on it.",
+     "links": [
+      {
+       "label": "HF Daily Papers",
+       "url": "https://huggingface.co/papers/2612.37744"
+      }
+     ]
+    },
+    {
+     "headline": "PyTorch adds a hook for customizing Linux wheel dependencies",
+     "body": "PyTorch now lets downstream Linux wheels customize runtime dependency packaging through a user-provided hook. Distributors with independently managed accelerator software stacks can bundle selected libraries.",
+     "why": "This matters if you build PyTorch wheels for a vendor-managed accelerator stack, where the default bundled libraries may not fit.",
+     "links": [
+      {
+       "label": "PyTorch",
+       "url": "https://pytorch.org/blog/customizing-pytorch-linux-wheels-for-managed-software-stacks/"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Trending Now",
+   "stories": [
+    {
+     "headline": "Hacker News pushes back on Claude Opus 5.6 defaults and refusals",
+     "body": "One HN thread (644 points, 273 comments) is titled \"Claude Opus 5.6 requires data retention by default\". Another (1,703 points, 515 comments) is titled \"Claude won't finish an XSS audit on my own website without 'Defense Access'\". The snippets contain only titles, so the details are unverified.",
+     "why": "Check retention settings and security-testing access before putting Opus 5.6 into a workflow that handles sensitive data or security work.",
+     "links": [
+      {
+       "label": "Hacker News",
+       "url": "https://claude.com/changelog/claude-opus-5-6-data-retention"
+      },
+      {
+       "label": "Hacker News",
+       "url": "https://www.comentr.com/aiml/01MAE52ZVHW781P059B8JC3B27"
+      }
+     ]
+    },
+    {
+     "headline": "HN thread: upload your agent logs to speed up open-source LLM research",
+     "body": "A Hacker News post (933 points, 267 comments) argues for uploading agent logs to help open-source LLM research. The snippet has no detail on who runs it or how data is handled.",
+     "why": "Real agent trajectories are scarce for open models, but read the terms before sharing any logs that contain private data.",
+     "links": [
+      {
+       "label": "Hacker News",
+       "url": "https://commontraces.org/"
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}
