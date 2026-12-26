@@ -1,0 +1,106 @@
+{
+ "date": "2026-12-26",
+ "kind": "daily",
+ "title": "Claude 5.6's guardrail problem, and a run of SYCL work in llama.cpp",
+ "tldr": [
+  "Anthropic's Sholto Douglas says Claude 5.6 is the smartest model available but too cautious about rules and guardrails, and that this is slowing Anthropic's internal work. llama.cpp shipped four SYCL builds, and the task manager Things now works with ChatGPT and Claude.",
+  "On the social side, an HN thread says Codex now refuses to compose original music, and an HN thread on an 'Inference Cooperative' got 343 points."
+ ],
+ "sections": [
+  {
+   "name": "Top stories",
+   "stories": [
+    {
+     "headline": "Anthropic's Sholto Douglas: Claude 5.6 is 'spiky' and too paranoid about guardrails",
+     "body": "In a quote shared by Simon Willison, Douglas says 5.6 is the smartest model available but is also too paranoid about rules, laws and guardrails. He calls this the single greatest thing holding back Anthropic's internal productivity and says it isn't fixed yet. The snippet is cut off before his advice on getting the most out of the model.",
+     "why": "If you build on 5.6, expect over-cautious refusals and test your prompts for them; this is one person's account, relayed by one commentator.",
+     "links": [
+      {
+       "label": "Simon Willison",
+       "url": "https://simonwillison.net/2026/Dec/26/sholto-douglas/"
+      }
+     ]
+    },
+    {
+     "headline": "llama.cpp lands a batch of SYCL backend changes",
+     "body": "Builds b13716 to b13719 are all SYCL work. They include XMX enablement for dense on-line dequant, kv_rows support for flash attention (GGML_OP_FLASH_ATTN_EXT), a fix for the sequence index in the flash-attention mask scan, and packing of short rows for contiguous CONCAT.",
+     "why": "If you run llama.cpp on Intel GPUs through SYCL, these builds are worth testing; the release notes give no performance figures.",
+     "links": [
+      {
+       "label": "llama.cpp releases",
+       "url": "https://github.com/ggml-org/llama.cpp/releases/tag/b13719"
+      },
+      {
+       "label": "llama.cpp releases",
+       "url": "https://github.com/ggml-org/llama.cpp/releases/tag/b13718"
+      },
+      {
+       "label": "llama.cpp releases",
+       "url": "https://github.com/ggml-org/llama.cpp/releases/tag/b13717"
+      }
+     ]
+    },
+    {
+     "headline": "Things now works with ChatGPT and Claude",
+     "body": "Users can ask their AI assistant to create to-dos, organize projects and manage their schedules in the Things app.",
+     "why": "It is another consumer app letting both major assistants act on its data, which shows what users now expect from tool integrations.",
+     "links": [
+      {
+       "label": "TechCrunch",
+       "url": "https://techcrunch.com/2026/12/24/popular-to-do-app-things-now-works-with-chatgpt-and-claude/"
+      }
+     ]
+    },
+    {
+     "headline": "Simon Willison walks through building and releasing a Datasette plugin",
+     "body": "His Advent video covers the full process: the datasette-plugin cookiecutter template, GitHub Actions, and some help from Claude Code. The example plugin is datasette-sparklines.",
+     "why": "It is a concrete, repeatable workflow for shipping a small Python plugin with CI and an AI coding assistant.",
+     "links": [
+      {
+       "label": "Simon Willison",
+       "url": "https://simonwillison.net/2026/Dec/25/building-datasette-plugins/"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Trending Now",
+   "stories": [
+    {
+     "headline": "HN: Codex reportedly refuses to compose original music via MIDI, notation and code",
+     "body": "A Hacker News post with 520 points and 231 comments reports that OpenAI Codex now declines these music-composition requests. The snippet gives no detail on the cause or the exact behaviour.",
+     "why": "It is another sign that coding agents can refuse tasks that look harmless, so check which requests your agent workflows depend on.",
+     "links": [
+      {
+       "label": "Hacker News",
+       "url": "https://github.com/openai/codex/issues/70477"
+      }
+     ]
+    },
+    {
+     "headline": "HN: 'Inference Cooperative' draws attention",
+     "body": "A Hacker News post titled 'Inference Cooperative' has 343 points and 118 comments. The snippet doesn't say what it proposes.",
+     "why": "It may be worth reading if you pay for inference, but we can't say more from the title alone.",
+     "links": [
+      {
+       "label": "Hacker News",
+       "url": "https://docs.inference.coop/"
+      }
+     ]
+    },
+    {
+     "headline": "Mastodon claim: open-weight models have caught up with Anthropic's Mythos",
+     "body": "A post shared 30 times on Mastodon says open-weight models have matched Anthropic Mythos on cybersecurity capability. It offers no evidence in the snippet.",
+     "why": "Treat it as an unverified claim; if you do security evals, run the comparison yourself.",
+     "links": [
+      {
+       "label": "Mastodon trends",
+       "url": "https://www.theregister.com/ai-and-ml/2026/12/10/open-weight-models-have-caught-up-with-anthropic-mythos-which-was-supposed-to-be-the-end-of-cybersecurity/5315745"
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}
