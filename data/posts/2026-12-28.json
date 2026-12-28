@@ -1,0 +1,114 @@
+{
+ "date": "2026-12-28",
+ "kind": "daily",
+ "title": "Gemini's crypto guardrails and new llama.cpp builds",
+ "tldr": [
+  "Google says it is adding safeguards to stop Gemini from weakening cryptography, and llama.cpp shipped several backend fixes, including BF16 CUDA support for Inkling 2.",
+  "Elsewhere, Armin Ronacher reviews the state of agentic engineering, and HN is discussing GPU JSON parsing and a 404 Media report on humans reading ChatGPT chats."
+ ],
+ "sections": [
+  {
+   "name": "Top stories",
+   "stories": [
+    {
+     "headline": "Google adds dedicated cryptanalysis safeguards to Gemini",
+     "body": "Google DeepMind published a post on safeguards aimed at keeping Gemini from weakening cryptography. TechCrunch frames it as a fraught call, since restricting model capabilities for safety is contentious. The snippets give no detail on how the safeguards work.",
+     "why": "If you use Gemini for security or crypto-adjacent work, expect some requests to be refused, and check the DeepMind post for scope before you build on it.",
+     "links": [
+      {
+       "label": "Google DeepMind",
+       "url": "https://deepmind.google/blog/dedicated-cryptanalysis-safeguards-for-gemini/"
+      },
+      {
+       "label": "TechCrunch",
+       "url": "https://techcrunch.com/2026/12/27/google-says-its-adding-guardrails-to-prevent-gemini-from-weakening-cryptography/"
+      }
+     ]
+    },
+    {
+     "headline": "llama.cpp: BF16 CUDA for Inkling 2, plus SYCL and OpenCL fixes",
+     "body": "Build b13743 adds BF16 activations and CUDA BF16 support for the Inkling 2 SiTU and depth-mix fusions. Neighbouring builds add a GGML_SYCL_DNN_DETERMINISTIC option to request deterministic oneDNN matmul, fix SYCL TIMESTEP_EMBEDDING padding for odd dimensions, and fix the OpenCL build when GGML_OPENCL_USE_ADRENO_KERNELS is off.",
+     "why": "The deterministic SYCL flag helps with reproducible runs on Intel GPUs, and the build fixes matter if you compile for OpenCL or SYCL targets.",
+     "links": [
+      {
+       "label": "llama.cpp releases",
+       "url": "https://github.com/ggml-org/llama.cpp/releases/tag/b13743"
+      },
+      {
+       "label": "llama.cpp releases",
+       "url": "https://github.com/ggml-org/llama.cpp/releases/tag/b13742"
+      },
+      {
+       "label": "llama.cpp releases",
+       "url": "https://github.com/ggml-org/llama.cpp/releases/tag/b13741"
+      }
+     ]
+    },
+    {
+     "headline": "Armin Ronacher's year-end review of agentic engineering",
+     "body": "Simon Willison highlights Ronacher's review of where agentic engineering stands and what needs to come next. Willison shares Ronacher's worry that people who have opted out of this new world are the ones whose voices and experience are most needed. Willison separately says that since leaning on coding agents, his tolerance for technical debt has dropped sharply.",
+     "why": "It's a practitioner's view of how agent-assisted development is changing working habits, which is useful for gut-checking your own workflow.",
+     "links": [
+      {
+       "label": "Simon Willison",
+       "url": "https://simonwillison.net/2026/Dec/27/endings-and-beginnings/"
+      },
+      {
+       "label": "Simon Willison",
+       "url": "https://simonwillison.net/2026/Dec/27/hn-51072289/"
+      }
+     ]
+    },
+    {
+     "headline": "Serve a Git repo from static files with Git's dumb protocol",
+     "body": "Alex Chan moved public projects off GitHub to their own static hosting. The setup uses Git's \"dumb protocol\", which serves a read-only copy of a repository as plain files over HTTP. Simon Willison flagged it.",
+     "why": "If you want to host read-only repos, such as model or tool mirrors, without running a Git server, plain static hosting is enough.",
+     "links": [
+      {
+       "label": "Simon Willison",
+       "url": "https://simonwillison.net/2026/Dec/27/git-repos-static/"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Trending Now",
+   "stories": [
+    {
+     "headline": "\"JSON Huang\": parsing JSON on GPUs",
+     "body": "A Hacker News post about an algorithm for parsing JSON on GPUs has 542 points and 95 comments. The snippet has no technical detail beyond the title.",
+     "why": "Parsing is a common bottleneck in data pipelines, so GPU-side approaches are worth a look if you process large JSON corpora.",
+     "links": [
+      {
+       "label": "Hacker News",
+       "url": "http://chunkofcoal.com/posts/gpu-json/"
+      }
+     ]
+    },
+    {
+     "headline": "404 Media: humans read ChatGPT chats under 'Project Lily'",
+     "body": "According to 404 Media, citing leaked internal documents and real prompts, humans read ChatGPT users' prompts to improve OpenAI's models, and the chats can contain sensitive personal information. The link was shared 59 times on Mastodon over three days.",
+     "why": "If you send user data to hosted models, check the provider's data-handling and review terms. This is one outlet's report, not confirmed here.",
+     "links": [
+      {
+       "label": "Mastodon trends",
+       "url": "https://www.404media.co/inside-project-lily-the-humans-reading-your-chatgpt-chats/"
+      }
+     ]
+    },
+    {
+     "headline": "HN thread claims an Anthropic engineer confirmed a 'trojan' in Claude Desktop",
+     "body": "A Hacker News post with that title has 931 points and 258 comments. The snippet carries no details, so the claim is unverified here.",
+     "why": "Check what the desktop client does on your machine before you trust it with sensitive access, and read the thread's primary sources.",
+     "links": [
+      {
+       "label": "Hacker News",
+       "url": "https://twitter.com/addyosmani/status/2137276318526148657"
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}
