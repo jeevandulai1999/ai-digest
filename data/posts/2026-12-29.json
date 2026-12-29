@@ -1,0 +1,118 @@
+{
+ "date": "2026-12-29",
+ "kind": "daily",
+ "title": "llama.cpp KV-cache fixes, OpenAI agents on Bedrock",
+ "tldr": [
+  "llama.cpp shipped fixes for K-shift RoPE scaling, sliding-window slot restore and Intel OpenCL flash attention, and AWS put OpenAI's Codex agent loop on Bedrock in preview.",
+  "Developer anger at Anthropic dominated Hacker News and Bluesky, and a major breach of Ansible's official registry was reported."
+ ],
+ "sections": [
+  {
+   "name": "Top stories",
+   "stories": [
+    {
+     "headline": "llama.cpp fixes a RoPE K-shift bug and sliding-window cache restore",
+     "body": "Build b13789 stops re-applying the RoPE magnitude factor on K-shift. Before the fix, every shift scaled the kept keys again (mscale^(N+1) after N shifts). b13791 keeps all SWA cells with --swa-full so restored slots no longer get fully re-processed, and b13792 fixes OpenCL flash attention on Intel GPUs at context 2048 or more. b13774 adds permuted-tensor support in Hexagon binary ops.",
+     "why": "If you use context shifting, YaRN-scaled models, slot save/restore or Intel GPUs, these are correctness fixes worth pulling in.",
+     "links": [
+      {
+       "label": "llama.cpp releases",
+       "url": "https://github.com/ggml-org/llama.cpp/releases/tag/b13789"
+      },
+      {
+       "label": "llama.cpp releases",
+       "url": "https://github.com/ggml-org/llama.cpp/releases/tag/b13791"
+      },
+      {
+       "label": "llama.cpp releases",
+       "url": "https://github.com/ggml-org/llama.cpp/releases/tag/b13792"
+      }
+     ]
+    },
+    {
+     "headline": "Amazon Bedrock Managed Agents for OpenAI enters preview",
+     "body": "The service runs OpenAI's Codex agent loop as a managed capability on Bedrock. Inference and session state stay on Bedrock, and tool execution stays on compute you control. It is aimed at stateful, long-running agents.",
+     "why": "It splits where the agent loop runs from where your tools run, which matters if your data and tooling must stay inside your own environment.",
+     "links": [
+      {
+       "label": "AWS ML Blog",
+       "url": "https://aws.amazon.com/blogs/machine-learning/introducing-amazon-bedrock-managed-agents-for-openai-preview/"
+      }
+     ]
+    },
+    {
+     "headline": "Treat Bedrock model end-of-life as a design input",
+     "body": "AWS notes that Bedrock models move through Active, Legacy and End-of-Life stages, and that many teams scramble once the Legacy notice arrives. It recommends a model-by-Region inventory and keeping the model ID as configuration.",
+     "why": "Pinning a model ID in code is a deprecation risk, and these two habits are cheap to adopt now.",
+     "links": [
+      {
+       "label": "AWS ML Blog",
+       "url": "https://aws.amazon.com/blogs/machine-learning/design-for-fast-changing-models-managing-foundation-model-end-of-life-on-amazon-bedrock/"
+      }
+     ]
+    },
+    {
+     "headline": "GitHub rebuilds its internal DNS stack to be simpler",
+     "body": "GitHub says a failed internal lookup could be hard to trace. The fault could sit in the resolver, the authoritative server or record synchronization. Its post describes re-architecting the stack to be simpler and more resilient.",
+     "why": "It is a first-party account of debugging a layered DNS setup, useful if your services depend on internal resolution.",
+     "links": [
+      {
+       "label": "GitHub Blog",
+       "url": "https://blog.github.com/engineering/architecture-optimization/re-architecting-githubs-dns-building-a-simpler-more-resilient-stack/"
+      }
+     ]
+    },
+    {
+     "headline": "Trump won't sign the AI chip export bill but will let it become law",
+     "body": "Trump called the bill, which limits China's access to advanced AI chips, \"misguided\" in a Truth Social post, as first reported by CNBC. TechCrunch reports a message sent on his behalf warned congressional Republicans that the controls could end up \"literally, in World War III.\"",
+     "why": "If you depend on GPU supply or sell into China, the rules on advanced chips are about to tighten.",
+     "links": [
+      {
+       "label": "The Verge",
+       "url": "https://www.theverge.com/ai-artificial-intelligence/1062867/trump-export-controls-modernization-act"
+      },
+      {
+       "label": "TechCrunch",
+       "url": "https://techcrunch.com/2026/12/27/trump-warns-republicans-that-chip-export-bill-would-make-attack-on-taiwan-inevitable/"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Trending Now",
+   "stories": [
+    {
+     "headline": "Developer backlash against Anthropic builds on HN and Mastodon",
+     "body": "A \"Time to DeClaude\" post has 1,557 points on Hacker News, and a post about a hidden device check in Claude Desktop has 882. Latent Space's AINews says three of the day's top four HN stories concerned Anthropic and that Gergely Orosz uninstalled Claude Desktop. A Mastodon-circulated headline accuses Anthropic of collecting metadata on Claude users. These are community claims, and the snippets give no detail on what the device check does.",
+     "why": "Check what your desktop AI clients collect or run locally before rolling them out to a team.",
+     "links": [
+      {
+       "label": "Hacker News",
+       "url": "https://de-claude.net/"
+      },
+      {
+       "label": "Hacker News",
+       "url": "https://github.com/LayoutXML/Umber-Finch-check"
+      },
+      {
+       "label": "Latent Space",
+       "url": "https://latent.space/p/ainews-declaude/"
+      }
+     ]
+    },
+    {
+     "headline": "Ansible's official registry reportedly suffered a major breach",
+     "body": "A Hacker News post titled \"Major breach of Ansible's official registry\" has 531 points and 137 comments. The snippet gives no details on scope or cause.",
+     "why": "If you pull roles or collections from the registry, watch for an official advisory before your next run.",
+     "links": [
+      {
+       "label": "Hacker News",
+       "url": "https://lava.security/blog/ansible-galaxy-compromise"
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}
