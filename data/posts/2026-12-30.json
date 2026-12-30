@@ -1,0 +1,118 @@
+{
+ "date": "2026-12-30",
+ "kind": "daily",
+ "title": "llama.cpp hardens its server, and Claude's device check draws fire",
+ "tldr": [
+  "llama.cpp's server now creates disk prompt cache files with 0600 permissions, PyTorch gets a large AMD index_select backward speedup, and AWS shows how to give unattended coding agents their own identities.",
+  "Social channels are dominated by Anthropic's hidden Claude device check, while FastAPI MCP support and a 254KB open-source TTS model are the more practical trending items."
+ ],
+ "sections": [
+  {
+   "name": "Top stories",
+   "stories": [
+    {
+     "headline": "llama.cpp server tightens disk prompt cache permissions",
+     "body": "Build b13808 creates disk prompt cache files with mode 0600 and writes them through a unique temporary file. b13809 makes /apply-template prompts use the /completion media marker, and b13810 switches mobilenetv5 in mtmd to a direct depthwise conv.",
+     "why": "If you run llama-server on a shared machine with prompt caching on, cached prompts are no longer readable by other users, so update.",
+     "links": [
+      {
+       "label": "llama.cpp releases",
+       "url": "https://github.com/ggml-org/llama.cpp/releases/tag/b13808"
+      },
+      {
+       "label": "llama.cpp releases",
+       "url": "https://github.com/ggml-org/llama.cpp/releases/tag/b13809"
+      },
+      {
+       "label": "llama.cpp releases",
+       "url": "https://github.com/ggml-org/llama.cpp/releases/tag/b13810"
+      }
+     ]
+    },
+    {
+     "headline": "PyTorch index_select backward gets a redesign on AMD GPUs",
+     "body": "Meta and AMD contributors reworked the index_select backward path on MI300X and MI350X to remove atomic-addition contention on recommendation batches with many duplicate indices. The post's headline claims up to 100x speedups.",
+     "why": "If you train embedding-heavy models on AMD hardware, duplicate-heavy batches may stop being a bottleneck.",
+     "links": [
+      {
+       "label": "PyTorch",
+       "url": "https://pytorch.org/blog/from-atomic-contention-to-100x-speedups-redesigning-pytorchs-index_select-backward-on-amd-gpus/"
+      }
+     ]
+    },
+    {
+     "headline": "Bedrock AgentCore: machine identities and an MCP gateway for agents",
+     "body": "One AWS post shows how to give unattended coding agents short-lived, revocable machine identities using the OAuth 2.0 client flow, with governed model access through AgentCore gateway inference targets. A second describes WEX's identity-aware MCP gateway, which gives about 6,500 people and a growing number of agents Okta-authenticated access to Jira, GitHub and Splunk.",
+     "why": "Both are concrete patterns for auth and auditing when agents have no human around to complete a browser sign-in.",
+     "links": [
+      {
+       "label": "AWS ML Blog",
+       "url": "https://aws.amazon.com/blogs/machine-learning/no-human-no-browser-no-problem-governed-model-access-with-amazon-bedrock-agentcore/"
+      },
+      {
+       "label": "AWS ML Blog",
+       "url": "https://aws.amazon.com/blogs/machine-learning/how-wex-built-a-shared-identity-aware-mcp-gateway-for-people-and-agents-with-amazon-bedrock-agentcore/"
+      }
+     ]
+    },
+    {
+     "headline": "LossSlice: training shared-KV transformers on agent traces without updating every position",
+     "body": "The paper notes that in two agent corpora only 9\u201315% of positions contribute to the loss, because short actions alternate with long tool outputs. It argues that later predictions still need the full context, but that keeping access to it doesn't require updating every position.",
+     "why": "If it holds up, it points to cheaper multi-turn agent training; the snippet gives no results, so check the paper before relying on it.",
+     "links": [
+      {
+       "label": "HF Daily Papers",
+       "url": "https://huggingface.co/papers/2612.46746"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Trending Now",
+   "stories": [
+    {
+     "headline": "Anthropic's hidden Claude device check sparks backlash",
+     "body": "An HN post on removing the 'fraud prevention test' from Claude has 1,093 points and 766 comments. An Anthropic staffer said the test, called 'Umber Finch', targeted account farms and resellers and did not read chats, per a Mastodon-shared report. Axios reportedly found it checked keystrokes, screen locks and Windows antivirus settings. A Bluesky post citing The Next Web says it collected disk encryption, VPN or proxy use, time zone, language and country for 10% of users. Another HN thread (203 points) asks whether 'Glistening Summit' is further fingerprinting.",
+     "why": "Treat these as unverified claims and check what any desktop AI client collects before deploying it on managed machines.",
+     "links": [
+      {
+       "label": "Hacker News",
+       "url": "https://support.claude.com/en/articles/19289096-removing-a-fraud-prevention-test-from-claude"
+      },
+      {
+       "label": "Mastodon trends",
+       "url": "https://www.latimes.com/business/technology/story/2026-12-29/hidden-scanner-found-in-claude-app-raises-questions-about-ai-privacy"
+      },
+      {
+       "label": "Mastodon trends",
+       "url": "https://www.axios.com/2026/12/29/anthropic-backlash-claude-secret-tracking-tool"
+      }
+     ]
+    },
+    {
+     "headline": "FastAPI now supports MCP via FastMCP",
+     "body": "An HN post (227 points, 49 comments) says FastAPI now supports MCP, powered by FastMCP. The snippet gives no further detail.",
+     "why": "If your services are already FastAPI, this could make exposing them to agents a small step; check the docs for what is supported.",
+     "links": [
+      {
+       "label": "Hacker News",
+       "url": "https://fastapi.tiangolo.com/tutorial/mcp/"
+      }
+     ]
+    },
+    {
+     "headline": "Kanti TTS: a 254KB CPU-only open-source neural TTS model",
+     "body": "A Show HN post (219 points, 79 comments) presents Kanti TTS, a neural text-to-speech model of 254KB that runs on CPU only and is open source.",
+     "why": "A model this small could fit on-device or embedded voice use cases, though quality isn't covered in the snippet.",
+     "links": [
+      {
+       "label": "Hacker News",
+       "url": "https://kantiai.com/"
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}
