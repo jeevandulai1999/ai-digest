@@ -1,0 +1,95 @@
+{
+ "date": "2027-01-02",
+ "kind": "daily",
+ "title": "Claude's Sift data leak, llama.cpp fixes, and a new open base model",
+ "tldr": [
+  "Anthropic admitted it sent Claude chat titles and location data to fraud vendor Sift for more than two years, and llama.cpp shipped more CUDA and Jinja template changes.",
+  "Social threads also flag possible telemetry in the ChatGPT and Codex desktop apps, a new open-weight base model called River-1-Base, and the state of local inference on Macs."
+ ],
+ "sections": [
+  {
+   "name": "Top stories",
+   "stories": [
+    {
+     "headline": "Anthropic says it 'unintentionally' sent Claude chat titles and location data to Sift",
+     "body": "Anthropic says it sent chat titles and location data to the fraud-prevention platform Sift for more than two years, and wrote that \"Sift doesn't need all this data, and we shouldn't have sent it.\" A Mastodon-shared headline says Axios verified more hidden Claude tools, and an HN thread on the evidence reached 1365 points.",
+     "why": "If you route sensitive work through Claude apps, this is a reminder to check what third-party services your vendors pass data to, and to review your own telemetry.",
+     "links": [
+      {
+       "label": "The Verge",
+       "url": "https://www.theverge.com/ai-artificial-intelligence/1063985/anthropic-claude-chat-location-data-sift"
+      },
+      {
+       "label": "Mastodon trends",
+       "url": "https://gizmodo.com/anthropic-apologizes-for-another-privacy-mishap-while-everyones-celebrating-the-new-year-2000859371"
+      },
+      {
+       "label": "Mastodon trends",
+       "url": "https://www.axios.com/2027/01/01/anthropics-data-tracking-scandal-claude"
+      }
+     ]
+    },
+    {
+     "headline": "llama.cpp: CUDA MXFP4 load change and Jinja chat-template fixes",
+     "body": "Recent builds (b13893\u2013b13897) make CUDA MXFP4 kernels use aligned 32-bit loads in MMVQ and MMQ, with AMD/HIP configs kept at vdr=2. They also pass add_generation_prompt to Jinja when it is false, unify the string default filter so keyword arguments work, and check all four tensor dimensions in the PTQ1_0 round trip in gguf-py.",
+     "why": "If you serve GGUF models with custom chat templates or MXFP4 weights, these are the changes to test against before you update.",
+     "links": [
+      {
+       "label": "llama.cpp releases",
+       "url": "https://github.com/ggml-org/llama.cpp/releases/tag/b13897"
+      },
+      {
+       "label": "llama.cpp releases",
+       "url": "https://github.com/ggml-org/llama.cpp/releases/tag/b13895"
+      },
+      {
+       "label": "llama.cpp releases",
+       "url": "https://github.com/ggml-org/llama.cpp/releases/tag/b13894"
+      }
+     ]
+    },
+    {
+     "headline": "Year-in-review reads: Willison's 'tools in a loop' and Raschka's technical recap",
+     "body": "Simon Willison calls 2026 the year of \"tools in a loop\" and argues that agents are now a useful category of software and that software development has been transformed. Sebastian Raschka's Ahead of AI has a mostly technical recap of 2026 and his predictions for 2027; the snippets give no detail beyond that.",
+     "why": "Two practitioners' summaries of the year are a quick way to check your own stack against the direction the field took.",
+     "links": [
+      {
+       "label": "Simon Willison",
+       "url": "https://simonwillison.net/2027/Jan/1/2026-in-llms/"
+      },
+      {
+       "label": "Ahead of AI",
+       "url": "https://magazine.sebastianraschka.com/p/the-state-of-llms-2026"
+      },
+      {
+       "label": "Ahead of AI",
+       "url": "https://magazine.sebastianraschka.com/p/my-ai-predictions-for-2027-283a4756"
+      }
+     ]
+    },
+    {
+     "headline": "unkernel: a real Linux kernel compiled to WebAssembly",
+     "body": "Pooya Parsa, maintainer of Nitro, H3 and UnJS, released unkernel, which describes itself as \"a real Linux kernel, compiled to WebAssembly.\" The coverage here is from Simon Willison, who has previously experimented with v86 for Linux in WebAssembly.",
+     "why": "A real kernel running in WebAssembly could be useful for sandboxing agent code execution in the browser or at the edge, though the snippet says nothing about performance or limits.",
+     "links": [
+      {
+       "label": "Simon Willison",
+       "url": "https://simonwillison.net/2026/Dec/31/unkernel/"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Trending Now",
+   "stories": [
+    {
+     "headline": "River-1-Base: a new US lab's open-weight base model",
+     "body": "According to a Bluesky post by Tim Kellogg, River-1-Base is a 2.6T-A53B base model with 235B of conditional memory (Engram), which he says appears to be the best open-weights base model available. He notes it is a base model with no fine-tuning, so it won't be good to chat with; the snippet gives no licence details.",
+     "why": "This is one commentator's claim",
+     "links": []
+    }
+   ]
+  }
+ ]
+}
